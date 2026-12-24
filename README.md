@@ -90,7 +90,7 @@ Em vez de malhas de triângulos, a geometria é definida por funções $f(\vec{p
 - **Toro** (raio maior $R$, tubo $r$):
   $$d_{\text{torus}}(\vec{p}) = \sqrt{\left(\sqrt{p_x^2 + p_z^2} - R\right)^2 + p_y^2} - r$$
 - **União suave polinomial** (*smooth minimum*, fator $k$):
-  $$h = \operatorname{clamp}\!\left(\frac{1}{2} + \frac{d_2 - d_1}{2k},\, 0,\, 1\right), \qquad d = \operatorname{lerp}(d_2, d_1, h) - k\,h(1-h)$$
+  $$h = \mathrm{clamp}\left(\frac{1}{2} + \frac{d_2 - d_1}{2k},\, 0,\, 1\right), \qquad d = \mathrm{lerp}(d_2, d_1, h) - k\,h(1-h)$$
 
 A cada passo do *raymarching*, avançamos exatamente a distância segura retornada por $f(\vec{p})$:
 
@@ -98,7 +98,7 @@ $$\vec{p}_{n+1} = \vec{p}_n + f(\vec{p}_n)\,\hat{d}$$
 
 As normais da superfície são estimadas via **diferenças finitas centrais**:
 
-$$\vec{n}(\vec{p}) = \operatorname{normalize}\!\begin{pmatrix} f(\vec{p} + \varepsilon \hat{x}) - f(\vec{p} - \varepsilon \hat{x}) \\ f(\vec{p} + \varepsilon \hat{y}) - f(\vec{p} - \varepsilon \hat{y}) \\ f(\vec{p} + \varepsilon \hat{z}) - f(\vec{p} - \varepsilon \hat{z}) \end{pmatrix}$$
+$$\vec{n}(\vec{p}) = \mathrm{normalize}\begin{pmatrix} f(\vec{p} + \varepsilon \hat{x}) - f(\vec{p} - \varepsilon \hat{x}) \\ f(\vec{p} + \varepsilon \hat{y}) - f(\vec{p} - \varepsilon \hat{y}) \\ f(\vec{p} + \varepsilon \hat{z}) - f(\vec{p} - \varepsilon \hat{z}) \end{pmatrix}$$
 
 e usadas para sombreamento **Lambert + Blinn-Phong + *rim lighting***.
 
@@ -108,13 +108,13 @@ e usadas para sombreamento **Lambert + Blinn-Phong + *rim lighting***.
 
 O Mandelbulb generaliza o conjunto de Mandelbrot para $\mathbb{R}^3$ iterando $\vec{z}_{i+1} = \vec{z}_i^{\,n} + \vec{p}$ em coordenadas esféricas (com potência padrão $n = 8$):
 
-$$r = \|\vec{z}\|, \qquad \theta = \arccos\!\left(\frac{z_z}{r}\right), \qquad \phi = \operatorname{atan2}(z_y, z_x)$$
+$$r = \|\vec{z}\|, \qquad \theta = \arccos\left(\frac{z_z}{r}\right), \qquad \phi = \mathrm{atan2}(z_y, z_x)$$
 
 $$\vec{z}' = r^n \begin{pmatrix} \sin(n\theta)\cos(n\phi) \\ \sin(n\theta)\sin(n\phi) \\ \cos(n\theta) \end{pmatrix} + \vec{p}$$
 
 Acompanhando a derivada escalar $dr \leftarrow n\,r^{n-1}\,dr + 1$, obtemos o **Distance Estimator** compatível com o mesmo loop de *raymarching*:
 
-$$\operatorname{DE}(\vec{p}) = \frac{1}{2} \frac{r \ln r}{dr}$$
+$$\mathrm{DE}(\vec{p}) = \frac{1}{2} \frac{r \ln r}{dr}$$
 
 A menor distância orbital (*orbit trap*) alimenta uma paleta de cossenos, enquanto a contagem de passos gera *ambient occlusion* aproximado nas fendas do fractal.
 
@@ -132,13 +132,13 @@ A trajetória $\vec{y} = (\vec{r}, \vec{v})$ é integrada numericamente com **Ru
 
 $$\begin{aligned}
 k_1 &= F(\vec{y}_n) \\
-k_2 &= F\!\left(\vec{y}_n + \tfrac{\Delta t}{2} k_1\right) \\
-k_3 &= F\!\left(\vec{y}_n + \tfrac{\Delta t}{2} k_2\right) \\
-k_4 &= F\!\left(\vec{y}_n + \Delta t\, k_3\right) \\
+k_2 &= F\left(\vec{y}_n + \tfrac{\Delta t}{2} k_1\right) \\
+k_3 &= F\left(\vec{y}_n + \tfrac{\Delta t}{2} k_2\right) \\
+k_4 &= F\left(\vec{y}_n + \Delta t\, k_3\right) \\
 \vec{y}_{n+1} &= \vec{y}_n + \frac{\Delta t}{6}\left(k_1 + 2k_2 + 2k_3 + k_4\right)
 \end{aligned}$$
 
-- **Passo adaptativo:** $\Delta t = \operatorname{clamp}(0.065\,r,\; 0.045,\; 0.65)$ — passos curtos próximos ao horizonte de eventos e passos longos no espaço distante.
+- **Passo adaptativo:** $\Delta t = \mathrm{clamp}(0.065\,r,\; 0.045,\; 0.65)$ — passos curtos próximos ao horizonte de eventos e passos longos no espaço distante.
 - **Disco de acreção:** interseção linear exata com o plano $y = 0$, rotação diferencial kepleriana ($\omega \propto r^{-1/2}$), emissão de corpo negro, **beaming Doppler** aproximado e *alpha blending* acumulativo (permitindo que o mesmo raio atravesse o disco, dê a volta atrás do buraco negro e forme os arcos superior e inferior).
 - **Tone mapping:** Reinhard simples $c_{\text{out}} = \frac{c}{1 + c}$ seguido de correção gama ($\sqrt{c}$).
 
